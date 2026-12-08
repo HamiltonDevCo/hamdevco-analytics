@@ -47,6 +47,11 @@ export interface AnalyticsOptions {
   apiHost?: string;
   /** Enable session replay. Defaults to false. */
   replay?: boolean;
+  /**
+   * Extra posthog-js init options, merged over the defaults. For a per-site
+   * consent mode: `{ cookieless_mode: "on_reject", opt_out_capturing_by_default: true }`.
+   */
+  config?: Partial<import("posthog-js").PostHogConfig>;
   debug?: boolean;
 }
 
