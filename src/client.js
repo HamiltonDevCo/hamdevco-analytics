@@ -49,6 +49,10 @@ let started = false;
  * @param {string} [opts.persistence]  posthog-js persistence mode. Defaults to
  *   "localStorage+cookie". Pass "localStorage" on any site whose privacy policy
  *   states it sets no cookies — the default DOES set a first-party cookie.
+ * @param {object} [opts.config]  Extra posthog-js init options, merged over the
+ *   defaults below. Use it for a per-site consent mode, for example
+ *   `{ cookieless_mode: "on_reject", opt_out_capturing_by_default: true }`.
+ *   Keep `api_host` out of it: use `opts.apiHost`.
  * @param {boolean} [opts.debug]
  */
 export function initAnalytics(opts) {
@@ -59,6 +63,7 @@ export function initAnalytics(opts) {
     token, client, apiHost = "/ingest", replay = false, debug = false,
     outbound = false,
     persistence = "localStorage+cookie",
+    config = {},
   } = opts || {};
 
   // Loud, not quiet. See the note above about silent no-ops.
@@ -140,6 +145,9 @@ export function initAnalytics(opts) {
     loaded: (ph) => {
       if (debug) ph.debug();
     },
+
+    // Last, so a site can override a default (consent mode, for one).
+    ...config,
   });
 
   // Super properties: attached to EVERY event including autocaptured ones, which
