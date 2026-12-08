@@ -49,6 +49,8 @@ const RULES = [
   { id: "email-address", re: /[\w.+-]+@([\w-]+\.)+[a-z]{2,}/i, unless: /@(example\.com|anthropic\.com)\b/i },
 ];
 
+const CO_AUTHOR_NOREPLY = /^(co-authored-by:[^<]*)<[\w.+-]*noreply@[\w.-]+>\s*$/i;
+
 function allowedDomain(host) {
   if (NOT_A_DOMAIN.test(host)) return true;
   if (/^[a-z]\.[a-z]+$/.test(host)) return true; // single-letter test fixtures: s.com, k.com
@@ -58,8 +60,11 @@ function allowedDomain(host) {
 /** Returns [{ line, rule }] for one text. Never returns the matched text. */
 export function findIssues(text, { protectedHashes = PROTECTED } = {}) {
   const issues = [];
-  text.split("\n").forEach((raw, i) => {
+  text.split("\n").forEach((rawLine, i) => {
     const line = i + 1;
+    // A noreply address inside a Co-authored-by trailer is a bot identity, not a mailbox. Only that
+    // address is blanked; the name and every other line are still checked.
+    const raw = rawLine.replace(CO_AUTHOR_NOREPLY, "$1<>");
     for (const r of RULES) {
       if (r.re.test(raw) && !(r.unless && r.unless.test(raw))) issues.push({ line, rule: r.id });
     }

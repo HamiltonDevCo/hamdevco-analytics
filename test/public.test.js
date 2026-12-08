@@ -33,4 +33,10 @@ test("tickets, dates, domains, phone numbers and incident phrasing are caught", 
   assert.deepEqual(rule("https://shop.example.com/a?email=jo%40example.com"), []);
   assert.deepEqual(rule('ui_host: "https://us.posthog.com"'), []);
   assert.deepEqual(rule("opts.app and opts.site, SHA-256, (555) 010-0199"), []);
+
+  // noreply addresses pass inside a Co-authored-by trailer only.
+  assert.deepEqual(rule("Co-authored-by: Bot <noreply@vendorbots" + ".io>"), []);
+  assert.deepEqual(rule("Co-authored-by: Bot <noreply@github" + ".com>"), []);
+  assert.deepEqual(rule("Co-authored-by: Jo <jo@acmewidgets" + ".io>"), ["email-address", "real-domain"]);
+  assert.deepEqual(rule("mail noreply@vendorbots" + ".io"), ["email-address", "real-domain"]);
 });
