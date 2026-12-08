@@ -45,3 +45,9 @@ git config core.hooksPath .githooks
 
 The check is a net, not the rule. It cannot recognise an incident told without
 its trigger words. Read your diff and your commit message before you push.
+
+## Merging
+
+Merge pull requests with a rebase merge, not a squash. A squash merge on this repository appends a
+`Co-authored-by` trailer carrying a real mailbox on a real domain, and `public-check` rejects it on
+the push to main. A noreply address in a trailer is allowed; any other address is not.
